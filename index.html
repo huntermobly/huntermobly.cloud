@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>huntermobly.cloud — Cyber Security Products &amp; Open-Source Projects</title>
+  <meta name="description" content="Cyber security products and open-source GitHub projects by huntermobly." />
+  <meta name="theme-color" content="#05070d" />
+
+  <!-- Speed up CDN + API connections -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://api.github.com" crossorigin />
+
+  <!-- Tailwind CSS (Play CDN) + custom breakpoints matching the target devices -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        screens: {
+          xs: '480px',   // large phones (portrait)
+          sm: '600px',   // tablet portrait / large phones
+          md: '768px',   // tablet portrait upper bound
+          lg: '1024px',  // tablet landscape / small laptops
+          xl: '1200px',  // laptops & standard desktops
+          '2xl': '1440px',
+          '3xl': '1600px' // large & ultra-wide desktops
+        },
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          },
+          colors: {
+            ink: { 950: '#05070d', 900: '#0a0f1c', 800: '#111827' },
+            neon: { green: '#22f5a5', cyan: '#22d3ee', violet: '#a78bfa', red: '#fb7185' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+
+  <!-- GSAP + ScrollTrigger (deferred so they never block first paint) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</head>
+
+<body class="bg-ink-950 text-slate-200 font-sans antialiased overflow-x-hidden selection:bg-neon-green/30">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-neon-green focus:text-ink-950 focus:px-4 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+  <!-- Page loader (removed as soon as the DOM is ready) -->
+  <div id="loader" class="fixed inset-0 z-[90] grid place-items-center bg-ink-950 transition-opacity duration-500" aria-hidden="true">
+    <div class="flex flex-col items-center gap-4">
+      <div class="loader-ring"></div>
+      <p class="font-mono text-xs tracking-[0.3em] text-neon-green/80">INITIALIZING<span class="blink">_</span></p>
+    </div>
+  </div>
+
+  <!-- Background layers -->
+  <div class="bg-grid pointer-events-none fixed inset-0 -z-10" aria-hidden="true"></div>
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header id="nav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <nav class="mx-auto max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between" aria-label="Primary">
+      <a href="#top" class="flex items-center gap-2 group" aria-label="huntermobly.cloud home">
+        <span class="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-neon-green to-neon-cyan text-ink-950 shadow-lg shadow-neon-green/20 group-hover:rotate-12 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span class="font-semibold tracking-tight text-white">hunter<span class="text-neon-green">mobly</span><span class="text-slate-500">.cloud</span></span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-1 text-sm">
+        <li><a class="nav-link" href="#products">Products</a></li>
+        <li><a class="nav-link" href="#projects">GitHub</a></li>
+        <li><a class="nav-link" href="#stack">Capabilities</a></li>
+        <li><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <a href="#contact" class="hidden lg:inline-flex btn-primary text-sm">Get in touch</a>
+        <button id="menuBtn" class="md:hidden inline-grid place-items-center w-10 h-10 rounded-lg border border-white/10 bg-white/5" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="menuIcon" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="md:hidden hidden border-t border-white/10 bg-ink-950/95 backdrop-blur-xl">
+      <ul class="px-4 py-4 space-y-1 text-base">
+        <li><a class="mobile-link" href="#products">Products</a></li>
+        <li><a class="mobile-link" href="#projects">GitHub Projects</a></li>
+        <li><a class="mobile-link" href="#stack">Capabilities</a></li>
+        <li><a class="mobile-link" href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section id="top" class="relative min-h-[100svh] flex items-center pt-24 pb-16 sm:pt-28">
+      <div class="mx-auto w-full max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+        <div class="text-center lg:text-left">
+          <p class="hero-anim inline-flex items-center gap-2 rounded-full border border-neon-green/30 bg-neon-green/10 px-3 py-1 font-mono text-[11px] xs:text-xs text-neon-green">
+            <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon-green opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-neon-green"></span></span>
+            SYSTEMS ONLINE · THREAT LEVEL LOW
+          </p>
+
+          <h1 class="hero-anim mt-6 font-bold tracking-tight text-white text-[2.1rem] leading-[1.1] xs:text-5xl sm:text-6xl xl:text-7xl 3xl:text-8xl">
+            Defend. Detect.<br />
+            <span class="text-gradient">Build in the open.</span>
+          </h1>
+
+          <p class="hero-anim mt-6 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg 3xl:text-xl text-slate-400">
+            Security products engineered for real-world threats, plus open-source tooling on GitHub for researchers, red teams and defenders.
+          </p>
+
+          <div class="hero-anim mt-8 flex flex-col xs:flex-row gap-3 justify-center lg:justify-start">
+            <a href="#products" class="btn-primary">Explore products
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#projects" class="btn-ghost">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+              View GitHub
+            </a>
+          </div>
+
+          <dl class="hero-anim mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-md mx-auto lg:mx-0">
+            <div class="stat"><dt>Products</dt><dd><span id="productCounter" class="counter" data-target="8">0</span></dd></div>
+            <div class="stat"><dt>Repos</dt><dd><span id="repoCounter" class="counter" data-target="24">0</span>+</dd></div>
+            <div class="stat"><dt>Uptime</dt><dd><span class="counter" data-target="99.9" data-decimals="1">0</span>%</dd></div>
+          </dl>
+        </div>
+
+        <!-- 3D shield cube -->
+        <div id="heroVisual" class="relative flex justify-center lg:justify-end" aria-hidden="true">
+          <div id="scene" class="scene">
+           <div id="tiltWrap" class="tilt-wrap">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div id="cube" class="cube">
+              <div class="face front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>SHIELD</span></div>
+              <div class="face back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>ENCRYPT</span></div>
+              <div class="face right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>DETECT</span></div>
+              <div class="face left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span>EXPLOIT</span></div>
+              <div class="face top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg><span>MONITOR</span></div>
+              <div class="face bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg><span>RESPOND</span></div>
+            </div>
+           </div>
+            <div class="cube-shadow"></div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#products" class="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-[10px] font-mono tracking-[0.3em] text-slate-500 hover:text-neon-green transition-colors">
+        SCROLL<span class="scroll-dot"></span>
+      </a>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section id="products" class="relative py-20 sm:py-24 lg:py-28">
+      <div class="mx-auto max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 sm:mb-12">
+          <div>
+            <p class="eyebrow">// 01 — Products</p>
+            <h2 class="section-title">Security products</h2>
+            <p class="mt-3 max-w-2xl text-slate-400">Hardened tools covering endpoint, network, cloud and identity — built to integrate with the stack you already run.</p>
+          </div>
+          <div id="productFilters" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap" role="tablist" aria-label="Filter products by category"></div>
+        </div>
+
+        <div id="productGrid" class="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ GITHUB PROJECTS ============ -->
+    <section id="projects" class="relative py-20 sm:py-24 lg:py-28">
+      <div class="mx-auto max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 sm:mb-12">
+          <div>
+            <p class="eyebrow">// 02 — Open Source</p>
+            <h2 class="section-title">GitHub projects</h2>
+            <p class="mt-3 max-w-2xl text-slate-400">Pulled live from GitHub when available, with an offline fallback so the page never breaks.</p>
+          </div>
+          <div class="flex flex-col xs:flex-row gap-3 w-full lg:w-auto">
+            <label class="relative flex-1 lg:w-72">
+              <span class="sr-only">Search projects</span>
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="repoSearch" type="search" placeholder="Search repos, topics…" class="w-full rounded-xl border border-white/10 bg-white/5 pl-10 pr-3 py-2.5 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-neon-green/50" />
+            </label>
+            <a id="githubProfile" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost text-sm justify-center">Profile ↗</a>
+          </div>
+        </div>
+
+        <p id="repoStatus" class="mb-6 font-mono text-xs text-slate-500" role="status"></p>
+        <div id="repoGrid" class="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4" aria-live="polite"></div>
+
+        <div class="mt-10 flex justify-center">
+          <button id="loadMore" class="btn-ghost hidden">Load more projects</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CAPABILITIES ============ -->
+    <section id="stack" class="relative py-20 sm:py-24 lg:py-28">
+      <div class="mx-auto max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center mb-12">
+          <p class="eyebrow">// 03 — Capabilities</p>
+          <h2 class="section-title">Built for every layer</h2>
+        </div>
+        <div id="capGrid" class="grid gap-4 xs:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="relative py-20 sm:py-24 lg:py-28">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal tilt relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink-900 to-ink-950 p-8 sm:p-12 lg:p-16 text-center">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(34,245,165,0.18),transparent_60%)]" aria-hidden="true"></div>
+          <div class="relative" style="transform: translateZ(40px)">
+            <p class="eyebrow justify-center">// 04 — Contact</p>
+            <h2 class="section-title">Let’s secure what you’re building</h2>
+            <p class="mt-4 text-slate-400 max-w-xl mx-auto">Demos, integrations, responsible disclosure or collaboration on open-source — reach out.</p>
+            <div class="mt-8 flex flex-col xs:flex-row gap-3 justify-center">
+              <a href="mailto:hello@huntermobly.cloud" class="btn-primary justify-center">hello@huntermobly.cloud</a>
+              <a id="githubCta" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost justify-center">Follow on GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5 py-8">
+    <div class="mx-auto max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>© <span id="year"></span> huntermobly.cloud — All rights reserved.</p>
+      <p class="font-mono text-xs">built with tailwind · gsap · zero build step</p>
+    </div>
+  </footer>
+
+  <noscript>
+    <style>#loader{display:none}</style>
+    <p style="position:fixed;bottom:16px;left:16px;right:16px;padding:16px;border-radius:12px;background:#3b0d16;border:1px solid #fb7185;color:#fff;font:14px system-ui">JavaScript is disabled — product and project listings require it.</p>
+  </noscript>
+</body>
+</html>
