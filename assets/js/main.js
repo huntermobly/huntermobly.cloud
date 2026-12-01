@@ -1,6 +1,6 @@
 /* =========================================================
    huntermobly.cloud — main script
-   - Renders products / repos / capabilities from data.js
+   - Renders GitHub security repos / repos / capabilities from data.js
    - Skeleton loaders + lazy (on-scroll) loading of GitHub repos
    - GSAP + ScrollTrigger animations, 3D cube, tilt cards
    - Works (without animation) if GSAP fails to load
@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const DATA = window.SITE_DATA || { products: [], capabilities: [], fallbackRepos: [], githubUser: "", reposPerPage: 6 };
+  const DATA = window.SITE_DATA || { securityRepos: [], capabilities: [], fallbackRepos: [], githubUser: "", reposPerPage: 6 };
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
   const hasGSAP = typeof window.gsap !== "undefined";
@@ -29,7 +29,6 @@
     key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>',
-    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     terminal: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3M12 15h6"/>',
     code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
     star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
@@ -50,41 +49,93 @@
   const showSkeletons = (el, n) => { el.innerHTML = Array.from({ length: n }, skeletonCard).join(""); };
 
   /* =========================================================
-     PRODUCTS
+     GITHUB SECURITY REPOS (static list from data.js)
+     One block per repository; the whole block is a single link
+     that opens the repository on GitHub in a new tab.
+     Styling is Tailwind utilities only; motion is gsap.matchMedia().
      ========================================================= */
-  const productCard = (p) => `
-    <article class="card tilt group" data-category="${esc(p.category)}">
-      <div class="flex items-start justify-between gap-3 lift">
-        <div class="icon-tile">${icon(p.icon)}</div>
-        ${p.badge ? `<span class="rounded-full border border-neon-green/30 bg-neon-green/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neon-green">${esc(p.badge)}</span>` : ""}
-      </div>
-      <div class="mt-5 lift-sm">
-        <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">${esc(p.category)}</p>
-        <h3 class="mt-1 text-xl font-semibold text-white">${esc(p.name)}</h3>
-        <p class="mt-2 text-sm leading-relaxed text-slate-400">${esc(p.tagline)}</p>
-      </div>
-      <ul class="mt-5 space-y-2 text-sm text-slate-300 lift-sm">
-        ${(p.features || []).map((f) => `<li class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-neon-green shadow-[0_0_8px_#22f5a5]"></span>${esc(f)}</li>`).join("")}
-      </ul>
-      <div class="grow min-h-6"></div>
-      <div class="pt-5 flex flex-wrap gap-2 items-center justify-between border-t border-white/5 lift-sm">
-        <span class="text-xs text-slate-500">Plan: <span class="text-slate-300">${esc(p.tier)}</span></span>
-        <a href="#contact" class="inline-flex items-center gap-1 text-sm font-medium text-neon-green hover:gap-2 transition-all">Request demo <span aria-hidden="true">→</span></a>
-      </div>
-    </article>`;
+  const SECURITY_REPOS = (DATA.securityRepos || []).flatMap((g) =>
+    (g.repos || []).map(([name, slug]) => ({ name, slug, category: g.category, icon: g.icon, url: `https://github.com/${slug}` })));
 
-  function initProducts() {
-    const grid = $("#productGrid");
-    const filters = $("#productFilters");
-    if (!grid) return;
+  const securityRepoCard = (r) => `
+    <a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer" data-sec-card
+       aria-label="Open ${esc(r.name)} on GitHub (opens in a new tab)"
+       class="group flex min-w-0 flex-col gap-3 rounded-2xl border border-white/10 bg-gradient-to-br from-ink-800/80 to-ink-950/90 p-4 transition-[border-color,box-shadow] duration-300 [transform-style:preserve-3d] hover:border-neon-green/40 hover:shadow-[0_30px_60px_-30px_rgba(34,245,165,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-green sm:gap-4 sm:p-5 3xl:p-6">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-neon-green/25 bg-neon-green/10 text-neon-green sm:h-12 sm:w-12">${icon(r.icon, "h-5 w-5 sm:h-6 sm:w-6")}</span>
+      <span class="block min-w-0">
+        <span class="block truncate font-mono text-[10px] uppercase tracking-widest text-slate-500 sm:text-[11px]">${esc(r.category)}</span>
+        <span role="heading" aria-level="3" class="mt-1 block break-words text-base font-semibold leading-snug text-white sm:text-lg xl:text-xl">${esc(r.name)}</span>
+        <span class="mt-1 block truncate font-mono text-[11px] text-slate-400 sm:text-xs">${esc(r.slug)}</span>
+      </span>
+      <span class="mt-auto inline-flex items-center gap-1 border-t border-white/5 pt-3 text-xs font-medium text-neon-green transition-all group-hover:gap-2 sm:pt-4 sm:text-sm">View on GitHub <span aria-hidden="true">↗</span></span>
+    </a>`;
 
-    const cats = ["All", ...new Set(DATA.products.map((p) => p.category))];
-    filters.innerHTML = cats.map((c, i) => `<button class="chip" role="tab" aria-selected="${i === 0}" data-filter="${esc(c)}">${esc(c)}</button>`).join("");
+  const SECURITY_CHIP = "min-h-[38px] whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[13px] text-slate-400 transition-colors hover:border-white/25 hover:text-white aria-selected:border-neon-green aria-selected:bg-neon-green aria-selected:font-semibold aria-selected:text-ink-950 aria-selected:hover:text-ink-950";
+
+  /* Responsive motion: reveal distance/stagger scale with the breakpoint,
+     3D tilt is desktop + fine-pointer only, reduced-motion gets none. */
+  const revealedSecurityCards = new WeakSet();
+  let securityMM = null;
+  function animateSecurityRepos(grid) {
+    if (!hasGSAP) return;
+    if (securityMM) securityMM.revert();
+    securityMM = gsap.matchMedia();
+    securityMM.add({
+      phone: "(max-width: 599.98px)",
+      desktop: "(min-width: 1024px)",
+      hover: "(hover: hover) and (pointer: fine)",
+      reduce: "(prefers-reduced-motion: reduce)"
+    }, (ctx) => {
+      const { phone, desktop, hover, reduce } = ctx.conditions;
+      if (reduce) return;
+
+      const pending = $$("[data-sec-card]", grid).filter((c) => !revealedSecurityCards.has(c));
+      if (pending.length) {
+        const from = phone ? { opacity: 0, y: 20 }
+          : desktop ? { opacity: 0, y: 40, rotateX: -12, transformPerspective: 900 }
+          : { opacity: 0, y: 30 };
+        const show = (batch) => {
+          batch.forEach((c) => revealedSecurityCards.add(c));
+          gsap.to(batch, { opacity: 1, y: 0, rotateX: 0, duration: phone ? 0.45 : 0.7, ease: "power3.out", stagger: phone ? 0.04 : 0.06, overwrite: true });
+        };
+        gsap.set(pending, from);
+        if (window.ScrollTrigger) ScrollTrigger.batch(pending, { start: "top 92%", once: true, onEnter: show });
+        else show(pending);
+      }
+
+      if (!(desktop && hover)) return;
+      const tilt = (card, rx, ry) => gsap.to(card, { rotateX: rx, rotateY: ry, transformPerspective: 900, duration: 0.5, ease: "power2.out", overwrite: "auto" });
+      const onMove = (e) => {
+        const card = e.target.closest("[data-sec-card]");
+        if (!card || !revealedSecurityCards.has(card)) return;
+        const r = card.getBoundingClientRect();
+        tilt(card, (0.5 - (e.clientY - r.top) / r.height) * 12, ((e.clientX - r.left) / r.width - 0.5) * 12);
+      };
+      const onOut = (e) => {
+        const card = e.target.closest("[data-sec-card]");
+        if (card && !card.contains(e.relatedTarget)) tilt(card, 0, 0);
+      };
+      grid.addEventListener("pointermove", onMove);
+      grid.addEventListener("pointerout", onOut);
+      return () => {
+        grid.removeEventListener("pointermove", onMove);
+        grid.removeEventListener("pointerout", onOut);
+      };
+    });
+  }
+
+  function initSecurityRepos() {
+    const grid = $("#securityRepoGrid");
+    const filters = $("#securityRepoFilters");
+    if (!grid || !filters) return;
+
+    const cats = ["All", ...(DATA.securityRepos || []).map((g) => g.category)];
+    filters.innerHTML = cats.map((c, i) => `<button type="button" class="${SECURITY_CHIP}" role="tab" aria-selected="${i === 0}" data-filter="${esc(c)}">${esc(c)}</button>`).join("");
 
     const render = (cat) => {
-      const list = cat === "All" ? DATA.products : DATA.products.filter((p) => p.category === cat);
-      grid.innerHTML = list.map(productCard).join("") || `<p class="text-slate-500">No products in this category.</p>`;
-      enhanceCards(grid);
+      const list = cat === "All" ? SECURITY_REPOS : SECURITY_REPOS.filter((r) => r.category === cat);
+      grid.innerHTML = list.map(securityRepoCard).join("");
+      animateSecurityRepos(grid);
     };
 
     filters.addEventListener("click", (e) => {
@@ -93,13 +144,11 @@
       $$("[data-filter]", filters).forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
       const cat = btn.dataset.filter;
       if (hasGSAP && !reduceMotion && grid.children.length) {
-        gsap.to(grid.children, { opacity: 0, y: 12, duration: 0.18, stagger: 0.02, onComplete: () => render(cat) });
+        gsap.to(grid.children, { opacity: 0, y: 12, duration: 0.18, overwrite: true, onComplete: () => render(cat) });
       } else render(cat);
     });
 
-    // Lightweight: show skeletons, render real content when section is near the viewport
-    showSkeletons(grid, Math.min(6, DATA.products.length));
-    onNearViewport(grid, () => render("All"));
+    render("All");
   }
 
   /* =========================================================
@@ -323,8 +372,8 @@
   function initHero() {
     const scene = $("#scene");
     const wrap = $("#tiltWrap");
-    const prodCounter = $("#productCounter");
-    if (prodCounter) prodCounter.dataset.target = String(DATA.products.length);
+    const secCounter = $("#securityRepoCounter");
+    if (secCounter) secCounter.dataset.target = String(SECURITY_REPOS.length);
 
     // Cube orientation (spin, drag/swipe, inertia, tap → Geometry Lab) lives in hero-cube.js.
     // It writes matrix3d() to #cube directly, so GSAP must not tween #cube's transform here.
@@ -369,7 +418,7 @@
   function boot() {
     const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
     initNav();
-    initProducts();
+    initSecurityRepos();
     initRepos();
     initCapabilities();
     attachTilt($("#contact .tilt"));

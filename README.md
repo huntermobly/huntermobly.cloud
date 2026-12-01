@@ -1,9 +1,9 @@
 # huntermobly.cloud
 
-Static, zero-build site showcasing cyber security products and GitHub projects.
+Static, zero-build site showcasing GitHub security repos and GitHub projects.
 
 - **Stack:** Tailwind CSS (Play CDN) + GSAP 3.15 / ScrollTrigger (CDN), vanilla JS
-- **Edit content:** `assets/js/data.js` (products, capabilities, GitHub username, fallback repos)
+- **Edit content:** `assets/js/data.js` (GitHub security repos, capabilities, GitHub username, fallback repos)
 - **Run locally:** `python3 -m http.server 8000` then open http://localhost:8000
 
 ## Interactive hero cube & Geometry Lab

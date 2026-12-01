@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>huntermobly.cloud — Cyber Security Products &amp; Open-Source Projects</title>
-  <meta name="description" content="Cyber security products and open-source GitHub projects by huntermobly." />
+  <title>huntermobly.cloud — GitHub Security Repos &amp; Open-Source Projects</title>
+  <meta name="description" content="GitHub security repos and open-source GitHub projects by huntermobly." />
   <meta name="theme-color" content="#05070d" />
 
   <!-- Speed up CDN + API connections -->
@@ -81,7 +81,7 @@
       </a>
 
       <ul class="hidden md:flex items-center gap-1 text-sm">
-        <li><a class="nav-link" href="#products">Products</a></li>
+        <li><a class="nav-link" href="#products">Security Repos</a></li>
         <li><a class="nav-link" href="#projects">GitHub</a></li>
         <li><a class="nav-link" href="#stack">Capabilities</a></li>
         <li><a class="nav-link" href="#contact">Contact</a></li>
@@ -98,7 +98,7 @@
     <!-- Mobile menu -->
     <div id="mobileMenu" class="md:hidden hidden border-t border-white/10 bg-ink-950/95 backdrop-blur-xl">
       <ul class="px-4 py-4 space-y-1 text-base">
-        <li><a class="mobile-link" href="#products">Products</a></li>
+        <li><a class="mobile-link" href="#products">Security Repos</a></li>
         <li><a class="mobile-link" href="#projects">GitHub Projects</a></li>
         <li><a class="mobile-link" href="#stack">Capabilities</a></li>
         <li><a class="mobile-link" href="#contact">Contact</a></li>
@@ -122,11 +122,11 @@
           </h1>
 
           <p class="hero-anim mt-6 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg 3xl:text-xl text-slate-400">
-            Security products engineered for real-world threats, plus open-source tooling on GitHub for researchers, red teams and defenders.
+            GitHub security repos for real-world threats, plus open-source tooling on GitHub for researchers, red teams and defenders.
           </p>
 
           <div class="hero-anim mt-8 flex flex-col xs:flex-row gap-3 justify-center lg:justify-start">
-            <a href="#products" class="btn-primary">Explore products
+            <a href="#products" class="btn-primary">Explore security repos
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <a href="#projects" class="btn-ghost">
@@ -136,7 +136,7 @@
           </div>
 
           <dl class="hero-anim mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-md mx-auto lg:mx-0">
-            <div class="stat"><dt>Products</dt><dd><span id="productCounter" class="counter" data-target="8">0</span></dd></div>
+            <div class="stat"><dt>Sec repos</dt><dd><span id="securityRepoCounter" class="counter" data-target="66">0</span></dd></div>
             <div class="stat"><dt>Repos</dt><dd><span id="repoCounter" class="counter" data-target="24">0</span>+</dd></div>
             <div class="stat"><dt>Uptime</dt><dd><span class="counter" data-target="99.9" data-decimals="1">0</span>%</dd></div>
           </dl>
@@ -177,19 +177,19 @@
       </a>
     </section>
 
-    <!-- ============ PRODUCTS ============ -->
-    <section id="products" class="relative py-20 sm:py-24 lg:py-28">
+    <!-- ============ GITHUB SECURITY REPOS ============ -->
+    <section id="products" class="relative py-16 sm:py-24 lg:py-28">
       <div class="mx-auto max-w-7xl 3xl:max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        <div class="reveal flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 sm:mb-12">
+        <div class="reveal flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8 sm:mb-12">
           <div>
-            <p class="eyebrow">// 01 — Products</p>
-            <h2 class="section-title">Security products</h2>
-            <p class="mt-3 max-w-2xl text-slate-400">Hardened tools covering endpoint, network, cloud and identity — built to integrate with the stack you already run.</p>
+            <p class="flex gap-2 font-mono text-xs uppercase tracking-[0.15em] text-neon-green">// 01 — Security Repos</p>
+            <h2 class="mt-2 font-bold tracking-tight text-white leading-[1.1] text-[clamp(1.75rem,1.2rem+2.4vw,3.25rem)]">GitHub security repos</h2>
+            <p class="mt-3 max-w-2xl text-sm sm:text-base text-slate-400">Open-source security repositories across endpoint, network, cloud, identity, threat intel and AppSec — each block opens its repository on GitHub in a new tab.</p>
           </div>
-          <div id="productFilters" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap" role="tablist" aria-label="Filter products by category"></div>
+          <div id="securityRepoFilters" class="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap lg:max-w-xl lg:justify-end" role="tablist" aria-label="Filter security repos by category"></div>
         </div>
 
-        <div id="productGrid" class="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4" aria-live="polite"></div>
+        <div id="securityRepoGrid" class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4 3xl:grid-cols-5" aria-live="polite"></div>
       </div>
     </section>
 
@@ -301,7 +301,7 @@
 
   <noscript>
     <style>#loader{display:none}</style>
-    <p style="position:fixed;bottom:16px;left:16px;right:16px;padding:16px;border-radius:12px;background:#3b0d16;border:1px solid #fb7185;color:#fff;font:14px system-ui">JavaScript is disabled — product and project listings require it.</p>
+    <p style="position:fixed;bottom:16px;left:16px;right:16px;padding:16px;border-radius:12px;background:#3b0d16;border:1px solid #fb7185;color:#fff;font:14px system-ui">JavaScript is disabled — security repo and project listings require it.</p>
   </noscript>
 </body>
 </html>

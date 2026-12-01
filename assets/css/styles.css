@@ -8,7 +8,6 @@
   --neon-cyan: #22d3ee;
   --neon-violet: #a78bfa;
   --ink-950: #05070d;
-  --ink-900: #0a0f1c;
   /* Fluid cube edge length: scales with BOTH viewport width and height, so it
      never overflows narrow phones or short landscape screens. (vh fallback first.) */
   --cube: clamp(118px, min(36vw, 30vh), 210px);
@@ -217,7 +216,6 @@ html.lab-open, html.lab-open body { overflow: hidden; }
   transition: all .2s; min-height: 38px;
 }
 .chip:hover { color: #fff; border-color: rgba(255,255,255,.25); }
-.chip[aria-selected="true"] { color: var(--ink-950); background: var(--neon-green); border-color: var(--neon-green); font-weight: 600; }
 
 .tag { font-family: "JetBrains Mono", monospace; font-size: .68rem; padding: .2rem .55rem; border-radius: .4rem; background: rgba(34,211,238,.08); color: #67e8f9; border: 1px solid rgba(34,211,238,.18); }
 
@@ -229,7 +227,6 @@ html.lab-open, html.lab-open body { overflow: hidden; }
 /* ---------- Utilities ---------- */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
-.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---------- Reduced motion ---------- */

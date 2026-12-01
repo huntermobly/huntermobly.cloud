@@ -8,32 +8,39 @@ window.SITE_DATA = {
   githubUser: "huntermobly",
   reposPerPage: 6,
 
-  /* ---- Products (SAMPLE CONTENT — replace with your real products) ---- */
-  products: [
-    { name: "Sentinel EDR", category: "Endpoint", icon: "shield", badge: "Flagship",
-      tagline: "Behaviour-based endpoint detection & response with automated rollback.",
-      features: ["Kernel telemetry", "Ransomware rollback", "MITRE ATT&CK mapping"], tier: "Enterprise" },
-    { name: "PacketHound", category: "Network", icon: "network", badge: "New",
-      tagline: "Lightweight network traffic analyser that flags C2 beacons and lateral movement.",
-      features: ["JA3/JA4 fingerprinting", "Beacon detection", "PCAP export"], tier: "Pro" },
-    { name: "CloudWarden", category: "Cloud", icon: "cloud",
-      tagline: "Continuous posture management for AWS, Azure and GCP misconfigurations.",
-      features: ["CIS benchmarks", "IAM drift alerts", "IaC scanning"], tier: "Pro" },
-    { name: "KeyVault IAM", category: "Identity", icon: "key",
-      tagline: "Zero-trust identity gateway with phishing-resistant MFA and session policies.",
-      features: ["FIDO2 / Passkeys", "Conditional access", "SSO (SAML/OIDC)"], tier: "Enterprise" },
-    { name: "ThreatLens", category: "Threat Intel", icon: "eye", badge: "Beta",
-      tagline: "Aggregates IOC feeds and enriches alerts with actor and campaign context.",
-      features: ["STIX/TAXII", "IOC enrichment API", "Actor profiles"], tier: "Pro" },
-    { name: "VulnRadar", category: "AppSec", icon: "radar",
-      tagline: "Developer-first SAST + dependency scanning that runs in CI in seconds.",
-      features: ["SBOM generation", "CVE prioritisation", "GitHub Actions"], tier: "Free / Pro" },
-    { name: "HoneyGrid", category: "Network", icon: "grid",
-      tagline: "Deploy deceptive honeypots across your network to catch intruders early.",
-      features: ["SSH/HTTP/SMB decoys", "Attacker replay", "SIEM forwarding"], tier: "Pro" },
-    { name: "LogForge SIEM", category: "Cloud", icon: "terminal",
-      tagline: "Cost-efficient log pipeline with detection-as-code and Sigma rule support.",
-      features: ["Sigma rules", "100+ integrations", "Hot/cold storage"], tier: "Enterprise" }
+  /* ---- GitHub security repos (source: github-security-links.md) ----
+     Each entry is [display name, "owner/repo"] and renders as one block
+     linking to https://github.com/owner/repo in a new tab. */
+  securityRepos: [
+    { category: "Endpoint", icon: "shield", repos: [
+      ["osquery", "osquery/osquery"], ["Wazuh", "wazuh/wazuh"], ["Lynis", "CISOfy/lynis"],
+      ["Velociraptor", "Velocidex/velociraptor"], ["PEASS-ng", "peass-ng/PEASS-ng"], ["Rubeus", "GhostPack/Rubeus"],
+      ["BloodHound", "SpecterOps/BloodHound"], ["Impacket", "fortra/impacket"], ["Empire", "BC-SECURITY/Empire"],
+      ["mimikatz", "gentilkiwi/mimikatz"], ["Seatbelt", "GhostPack/Seatbelt"], ["SharpHound", "SpecterOps/SharpHound"] ] },
+    { category: "Network", icon: "network", repos: [
+      ["Nmap", "nmap/nmap"], ["Wireshark", "wireshark/wireshark"], ["ntopng", "ntop/ntopng"], ["Zeek", "zeek/zeek"],
+      ["Suricata", "OISF/suricata"], ["Masscan", "robertdavidgraham/masscan"], ["RustScan", "bee-san/RustScan"],
+      ["Bettercap", "bettercap/bettercap"], ["Aircrack-ng", "aircrack-ng/aircrack-ng"], ["NetExec", "Pennyw0rth/NetExec"],
+      ["ZMap", "zmap/zmap"], ["Metasploit Framework", "rapid7/metasploit-framework"], ["hcxdumptool", "ZerBea/hcxdumptool"] ] },
+    { category: "Cloud", icon: "cloud", repos: [
+      ["Prowler", "prowler-cloud/prowler"], ["Kubescape", "kubescape/kubescape"], ["Falco", "falcosecurity/falco"],
+      ["Checkov", "bridgecrewio/checkov"], ["kube-bench", "aquasecurity/kube-bench"], ["Pacu", "RhinoSecurityLabs/pacu"],
+      ["CloudFox", "BishopFox/cloudfox"], ["ScoutSuite", "nccgroup/ScoutSuite"], ["MicroBurst", "NetSPI/MicroBurst"],
+      ["Stormspotter", "Azure/Stormspotter"] ] },
+    { category: "Identity", icon: "key", repos: [
+      ["PingCastle", "netwrix/pingcastle"], ["Cloudsplaining", "salesforce/cloudsplaining"], ["Monkey365", "silverhack/monkey365"],
+      ["Maester", "maester365/maester"], ["Certipy", "ly4k/Certipy"], ["Coercer", "p0dalirius/Coercer"],
+      ["kerbrute", "ropnop/kerbrute"] ] },
+    { category: "Threat Intel and OSINT", icon: "eye", repos: [
+      ["SigmaHQ", "SigmaHQ/sigma"], ["OpenCTI", "OpenCTI-Platform/opencti"], ["MISP", "MISP/MISP"],
+      ["YARA-X", "VirusTotal/yara-x"], ["OWASP Amass", "owasp-amass/amass"], ["Subfinder", "projectdiscovery/subfinder"],
+      ["theHarvester", "laramies/theHarvester"], ["SpiderFoot", "smicallef/spiderfoot"], ["Sherlock", "sherlock-project/sherlock"],
+      ["Photon", "s0md3v/Photon"], ["Recon-ng", "lanmaster53/recon-ng"], ["sn0int", "kpcyrd/sn0int"] ] },
+    { category: "AppSec", icon: "radar", repos: [
+      ["Trivy", "aquasecurity/trivy"], ["Gitleaks", "gitleaks/gitleaks"], ["Semgrep", "semgrep/semgrep"],
+      ["ZAP", "zaproxy/zaproxy"], ["OWASP Dependency-Check", "dependency-check/DependencyCheck"], ["OpenSSF Scorecard", "ossf/scorecard"],
+      ["Nuclei", "projectdiscovery/nuclei"], ["sqlmap", "sqlmapproject/sqlmap"], ["ffuf", "ffuf/ffuf"],
+      ["Nikto", "sullo/nikto"], ["Dalfox", "hahwul/dalfox"], ["WPScan", "wpscanteam/wpscan"] ] }
   ],
 
   /* ---- Capabilities strip ---- */
