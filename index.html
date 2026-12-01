@@ -43,9 +43,12 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 
   <!-- GSAP + ScrollTrigger (deferred so they never block first paint) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
   <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/math3d.js"></script>
+  <script defer src="assets/js/hero-cube.js"></script>
+  <script defer src="assets/js/geometry-lab.js"></script>
   <script defer src="assets/js/main.js"></script>
 </head>
 
@@ -139,13 +142,21 @@
           </dl>
         </div>
 
-        <!-- 3D shield cube -->
-        <div id="heroVisual" class="relative flex justify-center lg:justify-end" aria-hidden="true">
-          <div id="scene" class="scene">
-           <div id="tiltWrap" class="tilt-wrap">
+        <!-- 3D shield cube — drag / swipe to rotate, tap / Enter to open the Geometry Lab -->
+        <div id="heroVisual" class="relative flex justify-center lg:justify-end">
+         <div class="flex flex-col items-center">
+          <div id="scene" class="scene cursor-grab select-none outline-none focus-visible:ring-2 focus-visible:ring-neon-green/60 rounded-[2rem]"
+               role="button" tabindex="0" aria-haspopup="dialog" aria-controls="geoLab"
+               aria-label="Interactive 3D cube. Drag or use arrow keys to rotate; press Enter to open the Geometry Lab.">
+           <div id="tiltWrap" class="tilt-wrap" aria-hidden="true">
             <div class="ring ring-1"></div>
             <div class="ring ring-2"></div>
             <div id="cube" class="cube">
+              <!-- Inner core: a nested cube at 0.42× scale — the 3D "shadow" of a tesseract -->
+              <div class="core">
+                <i class="core-face cf-1"></i><i class="core-face cf-2"></i><i class="core-face cf-3"></i>
+                <i class="core-face cf-4"></i><i class="core-face cf-5"></i><i class="core-face cf-6"></i>
+              </div>
               <div class="face front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>SHIELD</span></div>
               <div class="face back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>ENCRYPT</span></div>
               <div class="face right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>DETECT</span></div>
@@ -154,8 +165,10 @@
               <div class="face bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg><span>RESPOND</span></div>
             </div>
            </div>
-            <div class="cube-shadow"></div>
+            <div class="cube-shadow" aria-hidden="true"></div>
           </div>
+          <p id="cubeHint" class="hero-anim -mt-2 sm:-mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-[10px] xs:text-[11px] tracking-[0.18em] uppercase text-slate-400" aria-hidden="true">Drag to rotate · Tap to open lab</p>
+         </div>
         </div>
       </div>
 
@@ -244,6 +257,47 @@
       <p class="font-mono text-xs">built with tailwind · gsap · zero build step</p>
     </div>
   </footer>
+
+  <!-- ============ GEOMETRY LAB (opened by tapping the hero cube) ============ -->
+  <dialog id="geoLab" class="geo-lab bg-ink-950 text-slate-200" aria-labelledby="geoLabTitle" aria-describedby="labHelp">
+    <div class="relative flex h-full w-full flex-col overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(34,245,165,0.12),transparent_60%)]" aria-hidden="true"></div>
+      <div class="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+
+      <header class="lab-anim relative z-10 flex items-start justify-between gap-3 px-4 sm:px-6 lg:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
+        <div class="min-w-0">
+          <p class="eyebrow">// Geometry Lab</p>
+          <h2 id="geoLabTitle" class="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-white">Custom geometry · <span id="labShapeName" class="text-gradient">Cube</span></h2>
+          <p id="labFormula" class="mt-1 font-mono text-[11px] sm:text-xs text-neon-cyan/90 truncate" aria-live="polite"></p>
+        </div>
+        <button id="labClose" type="button" class="shrink-0 inline-grid place-items-center w-11 h-11 rounded-xl border border-white/10 bg-white/5 hover:border-neon-green/50 hover:bg-neon-green/10 transition-colors" aria-label="Close Geometry Lab">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="relative flex-1 min-h-0">
+        <canvas id="labCanvas" class="lab-canvas absolute inset-0 h-full w-full" role="img" aria-label="Rotating 3D wireframe of the selected geometry"></canvas>
+
+        <!-- Live maths HUD -->
+        <aside class="lab-anim pointer-events-none absolute left-4 bottom-3 sm:left-6 lg:left-8 sm:bottom-5 max-w-[calc(100%-2rem)] space-y-1 rounded-xl border border-white/10 bg-ink-950/70 backdrop-blur px-3 py-2 font-mono text-[10px] sm:text-[11px] leading-relaxed text-slate-400" aria-hidden="true">
+          <p id="labStats" class="text-slate-300"></p>
+          <p id="labQuat"></p>
+          <p class="flex gap-3"><span id="labZoom"></span><span id="labFps" class="text-neon-green/80"></span></p>
+        </aside>
+      </div>
+
+      <footer class="lab-anim relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 px-4 sm:px-6 lg:px-8 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/5">
+        <div id="labShapes" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0" role="group" aria-label="Choose geometry"></div>
+        <div class="flex items-center gap-2">
+          <button id="labAuto" type="button" class="chip inline-flex items-center gap-2" aria-pressed="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg><span>Auto-rotate: on</span>
+          </button>
+          <button id="labReset" type="button" class="chip">Reset view</button>
+          <p id="labHelp" class="hidden xl:block ml-2 font-mono text-[10px] text-slate-500">drag · pinch/wheel zoom · ←↑→↓ · 1–5 shapes · R reset · Esc close</p>
+        </div>
+      </footer>
+    </div>
+  </dialog>
 
   <noscript>
     <style>#loader{display:none}</style>

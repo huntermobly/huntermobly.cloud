@@ -321,11 +321,14 @@
   }
 
   function initHero() {
-    const cube = $("#cube");
     const scene = $("#scene");
     const wrap = $("#tiltWrap");
     const prodCounter = $("#productCounter");
     if (prodCounter) prodCounter.dataset.target = String(DATA.products.length);
+
+    // Cube orientation (spin, drag/swipe, inertia, tap → Geometry Lab) lives in hero-cube.js.
+    // It writes matrix3d() to #cube directly, so GSAP must not tween #cube's transform here.
+    if (window.HeroCube) window.HeroCube.init();
 
     if (!hasGSAP || reduceMotion) { runCounters(); return; }
 
@@ -334,10 +337,8 @@
       .from(scene, { scale: 0.6, opacity: 0, rotateY: -60, duration: 1.2 }, "-=0.8");
     runCounters();
 
-    // Continuous 3D spin (explicit start so GSAP doesn't decompose the CSS matrix)
-    gsap.set(cube, { rotateX: -22, rotateY: 35 });
-    gsap.to(cube, { rotateY: "+=360", duration: 20, ease: "none", repeat: -1 });
-    gsap.to(cube, { y: -14, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    // Gentle float on the wrapper (composes with the parallax rotateX/Y below)
+    gsap.to(wrap, { y: -14, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
     // Mouse parallax on the scene (desktop only)
     if (canHover) {

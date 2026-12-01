@@ -9,7 +9,14 @@
   --neon-violet: #a78bfa;
   --ink-950: #05070d;
   --ink-900: #0a0f1c;
-  --cube: 220px;
+  /* Fluid cube edge length: scales with BOTH viewport width and height, so it
+     never overflows narrow phones or short landscape screens. (vh fallback first.) */
+  --cube: clamp(118px, min(36vw, 30vh), 210px);
+  --cube: clamp(118px, min(36vw, 30svh), 210px);
+}
+@media (min-width: 1024px) {
+  /* Two-column hero: the cube lives in half the width */
+  :root { --cube: clamp(180px, min(19vw, 34vh), 290px); --cube: clamp(180px, min(19vw, 34svh), 290px); }
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -97,13 +104,14 @@ body { min-height: 100svh; }
 .cube {
   position: relative; width: var(--cube); height: var(--cube);
   transform-style: preserve-3d;
-  transform: rotateX(-22deg) rotateY(35deg);
+  transform: rotateX(-22deg) rotateY(35deg); /* no-JS fallback; hero-cube.js drives matrix3d() */
+  will-change: transform;
 }
 .face {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
   border: 1px solid rgba(34,245,165,.45);
-  background: linear-gradient(145deg, rgba(34,245,165,.14), rgba(10,15,28,.85));
+  background: linear-gradient(145deg, rgba(34,245,165,.14), rgba(10,15,28,.62));
   box-shadow: inset 0 0 40px rgba(34,245,165,.18), 0 0 30px rgba(34,245,165,.08);
   color: var(--neon-green);
   backface-visibility: visible;
@@ -129,12 +137,48 @@ body { min-height: 100svh; }
 .ring-2 { width: 76%; height: 76%; border-color: rgba(167,139,250,.25); transform: rotateX(72deg) rotateY(20deg); animation: ring 26s linear infinite reverse; }
 @keyframes ring { to { transform: rotateX(72deg) rotateZ(360deg); } }
 
-/* Cube size per breakpoint */
-@media (max-width: 379px) { :root { --cube: 130px; } }
-@media (min-width: 380px) and (max-width: 599px) { :root { --cube: 150px; } }
-@media (min-width: 600px) and (max-width: 1023px) { :root { --cube: 190px; } }
-@media (min-width: 1440px) { :root { --cube: 250px; } }
-@media (min-width: 1600px) { :root { --cube: 280px; } }
+/* Interaction affordances: horizontal swipes rotate, vertical swipes still scroll the page */
+.scene { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.scene.is-dragging { cursor: grabbing; }
+.scene:hover .face, .scene:focus-visible .face { border-color: rgba(34,245,165,.75); box-shadow: inset 0 0 50px rgba(34,245,165,.28), 0 0 40px rgba(34,245,165,.16); }
+.face { transition: border-color .3s, box-shadow .3s; }
+.face svg, .face span { pointer-events: none; }
+
+/* Inner core — nested cube at 0.42× (the 3D projection of a tesseract is a cube-in-a-cube) */
+.core {
+  --c: calc(var(--cube) * 0.42);
+  position: absolute; left: 50%; top: 50%;
+  width: var(--c); height: var(--c); margin: calc(var(--c) / -2) 0 0 calc(var(--c) / -2);
+  transform-style: preserve-3d;
+  animation: coreSpin 14s linear infinite;
+  pointer-events: none;
+}
+.core-face {
+  position: absolute; inset: 0; border-radius: 6px;
+  border: 1px solid rgba(34,211,238,.7);
+  background: rgba(34,211,238,.07);
+  box-shadow: 0 0 18px rgba(34,211,238,.35), inset 0 0 14px rgba(34,211,238,.25);
+}
+.cf-1 { transform: translateZ(calc(var(--c) / 2)); }
+.cf-2 { transform: rotateY(180deg) translateZ(calc(var(--c) / 2)); }
+.cf-3 { transform: rotateY(90deg) translateZ(calc(var(--c) / 2)); }
+.cf-4 { transform: rotateY(-90deg) translateZ(calc(var(--c) / 2)); }
+.cf-5 { transform: rotateX(90deg) translateZ(calc(var(--c) / 2)); }
+.cf-6 { transform: rotateX(-90deg) translateZ(calc(var(--c) / 2)); }
+@keyframes coreSpin { to { transform: rotateX(360deg) rotateY(-720deg); } }
+
+/* ---------- Geometry Lab (full-screen <dialog> + canvas) ---------- */
+.geo-lab {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  overflow: hidden; color-scheme: dark;
+}
+.geo-lab:not([open]) { display: none; }
+.geo-lab::backdrop { background: transparent; }
+html.lab-open, html.lab-open body { overflow: hidden; }
+.lab-canvas { touch-action: none; cursor: grab; }
+.lab-canvas.is-dragging { cursor: grabbing; }
+.chip[aria-pressed="true"] { color: var(--ink-950); background: var(--neon-green); border-color: var(--neon-green); font-weight: 600; }
 
 .scroll-dot { width: 22px; height: 36px; border: 1.5px solid currentColor; border-radius: 12px; position: relative; }
 .scroll-dot::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: scrollDot 1.6s ease-in-out infinite; }
