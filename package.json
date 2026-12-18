@@ -1,0 +1,13 @@
+{
+  "name": "huntermobly-cloud",
+  "private": true,
+  "description": "Static site + Core Web Vitals evaluator",
+  "type": "module",
+  "scripts": {
+    "vitals": "node scripts/web-vitals-check.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "web-vitals": "^6.2.3"
+  }
+}
